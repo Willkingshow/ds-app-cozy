@@ -3,161 +3,292 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DS App Cozy — protótipo</title>
+<title>Jardim de Pet — DoggyShine</title>
+<meta name="description" content="Cuide hoje, veja seu jardim florescer.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#dff3e4;color:#17351f}
-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);height:100dvh}
-#scene{position:relative;min-height:320px;overflow:hidden;background:linear-gradient(#bfe8ff,#e8f8df)}
-#scene canvas{display:block;width:100%;height:100%}
-.badge{position:absolute;left:16px;top:16px;background:#ffffffd9;border-radius:999px;padding:8px 14px;font-weight:700;box-shadow:0 4px 18px #0002}
-#toggleDay{position:absolute;right:16px;top:16px;border:0;border-radius:999px;padding:10px 14px;background:#17351f;color:white;cursor:pointer}
-#status{position:absolute;left:16px;bottom:16px;background:#ffffffd9;border-radius:12px;padding:8px 12px}
-aside{background:#fffdf6;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:18px}
-h1{margin:0;font-size:28px}.sub{margin:4px 0 0;color:#5b6b5e}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button,.mood button,.species button{border:1px solid #cfe0d2;background:white;border-radius:999px;padding:10px;cursor:pointer}
-nav button.active,.mood button.active,.species button.active{background:#2f7d4f;color:white;border-color:#2f7d4f}
-section{display:none;flex-direction:column;gap:12px}section.active{display:flex}
-.habit{display:flex;align-items:center;gap:10px;background:white;border:1px solid #e2eadf;border-radius:16px;padding:12px}
-.habit input[type=text]{flex:1;border:0;font:inherit;min-width:0}.habit.done{opacity:.65}.habit.done input[type=text]{text-decoration:line-through}
-.check{width:34px;height:34px;border-radius:50%;border:2px solid #2f7d4f;background:white;cursor:pointer;font-size:18px}.done .check{background:#2f7d4f;color:white}
-.mood,.species{display:flex;gap:8px;flex-wrap:wrap}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
-.day{background:white;border:1px solid #e2eadf;border-radius:14px;padding:10px 4px}.flowers{font-size:18px;min-height:24px}
-label{font-weight:650}input[type=text],select{width:100%;padding:12px;border:1px solid #cfe0d2;border-radius:12px;font:inherit;background:white}
-.note{color:#5b6b5e;font-size:14px;line-height:1.45}
-@media(max-width:820px){main{grid-template-columns:1fr;grid-template-rows:46dvh 54dvh}aside{padding:16px}h1{font-size:24px}}
+*{box-sizing:border-box}
+:root{--ink:#17351f;--green:#2f9e44;--green2:#1f7a38;--cream:#fffdf4;--line:#e5e8d8;--muted:#68766a;--shadow:0 18px 45px rgba(31,74,45,.18)}
+html,body{height:100%}
+body{margin:0;font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(180deg,#8fd3f7 0%,#cdeffd 42%,#e9f7d9 100%);overflow:hidden;transition:background .8s}
+body.night{background:linear-gradient(180deg,#101d3d 0%,#1d335c 48%,#29473d 100%)}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,.82fr);height:100dvh;padding:18px;gap:18px}
+#scene{position:relative;overflow:hidden;border-radius:34px;box-shadow:var(--shadow);background:radial-gradient(circle at 78% 12%,rgba(255,246,180,.95),rgba(255,246,180,0) 18%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 55%),linear-gradient(180deg,#79c7f2,#c9f0ff 52%,#dff3c8)}
+body.night #scene{background:radial-gradient(circle at 82% 13%,rgba(255,250,205,.9),rgba(255,250,205,0) 13%),linear-gradient(180deg,#12244c,#24466e 55%,#2d5a48)}
+.hills{position:absolute;inset:auto -8% -12% -8%;height:42%;background:radial-gradient(ellipse at 18% 100%,#9ed47c 0 34%,transparent 35%),radial-gradient(ellipse at 72% 105%,#7fbf68 0 42%,transparent 43%),linear-gradient(180deg,transparent,#8fca72);opacity:.75}
+body.night .hills{filter:brightness(.55) saturate(.8)}
+.cloud{position:absolute;width:150px;height:44px;border-radius:999px;background:rgba(255,255,255,.88);filter:blur(.2px);animation:drift 26s ease-in-out infinite alternate}
+.cloud:before,.cloud:after{content:"";position:absolute;border-radius:50%;background:inherit}
+.cloud:before{width:66px;height:66px;left:24px;top:-32px}.cloud:after{width:48px;height:48px;right:22px;top:-20px}
+.c1{left:7%;top:15%}.c2{right:12%;top:25%;transform:scale(.72);animation-duration:34s}.c3{left:42%;top:8%;transform:scale(.55);opacity:.75}
+body.night .cloud{opacity:.18}
+@keyframes drift{from{margin-left:-18px}to{margin-left:34px}}
+.stars,.fireflies{position:absolute;inset:0;opacity:0;transition:opacity .8s;pointer-events:none}
+body.night .stars,body.night .fireflies{opacity:1}
+.stars i,.fireflies i{position:absolute;border-radius:50%}
+.stars i{width:3px;height:3px;background:#fff;box-shadow:0 0 8px #fff;animation:twinkle 2.6s ease-in-out infinite alternate}
+.fireflies i{width:6px;height:6px;background:#ffe98a;box-shadow:0 0 14px 4px rgba(255,233,138,.75);animation:fly 7s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+@keyframes fly{from{transform:translate(0,0)}to{transform:translate(38px,-42px)}}
+.brand{position:absolute;z-index:8;left:24px;top:20px;display:flex;gap:12px;align-items:center;text-shadow:0 2px 12px rgba(255,255,255,.45)}
+body.night .brand{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.brand .paw{width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.82);box-shadow:0 8px 24px rgba(31,74,45,.16)}
+.brand h1{margin:0;font-size:clamp(28px,3.2vw,44px);line-height:.95;letter-spacing:-.04em}
+.brand p{margin:5px 0 0;font-weight:650}
+.top-actions{position:absolute;z-index:9;right:20px;top:20px;display:flex;gap:10px;align-items:center}
+.tag-pill,.icon-btn{border:0;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 8px 24px rgba(31,74,45,.16);cursor:pointer;font:inherit}
+.tag-pill{display:flex;gap:9px;align-items:center;border-radius:999px;padding:11px 15px;font-weight:750}
+.tag-pill .dot{width:10px;height:10px;border-radius:50%;background:#f4b942;box-shadow:0 0 0 4px rgba(244,185,66,.2)}
+.tag-pill small{display:block;color:var(--muted);font-weight:650}
+.icon-btn{width:46px;height:46px;border-radius:50%;font-size:20px}
+.rail{position:absolute;z-index:8;left:22px;top:50%;transform:translateY(-42%);display:flex;flex-direction:column;gap:12px;padding:12px 9px;border-radius:999px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(31,74,45,.14)}
+.rail button{width:48px;height:48px;border:0;border-radius:17px;background:transparent;font-size:22px;cursor:pointer;color:#55705c}
+.rail button.active{background:var(--green);color:#fff;box-shadow:0 8px 18px rgba(47,158,68,.35)}
+.level{position:absolute;z-index:8;left:50%;top:92px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;min-width:230px;padding:13px 18px;border-radius:999px;background:rgba(255,253,244,.94);box-shadow:var(--shadow)}
+.level .sprout{font-size:38px}.level small{font-weight:750;color:var(--muted)}.level strong{display:block;font-size:28px;line-height:1}
+.bar{width:118px;height:9px;border-radius:99px;background:#e3ead9;overflow:hidden;margin:6px 0 3px}.bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#57b84f,#2f9e44);transition:width .6s}
+.garden-wrap{position:absolute;z-index:4;left:50%;bottom:4.5%;width:min(94%,980px);transform:translateX(-50%);animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-7px)}}
+#garden{display:block;width:100%;height:auto;opacity:0;transition:opacity .5s,filter .8s;filter:drop-shadow(0 24px 24px rgba(42,92,48,.28)) saturate(1.05)}
+#garden.ready{opacity:1}
+body.night #garden{filter:drop-shadow(0 24px 24px rgba(0,0,0,.35)) brightness(.72) saturate(.9)}
+.glow{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,92,.95),rgba(255,205,92,0) 68%);opacity:0;transition:opacity .8s}
+body.night .glow{opacity:1}
+.sparkles i,.blooms i{position:absolute;pointer-events:none}
+.sparkles i{color:#fff7ae;text-shadow:0 0 10px #ffd94d;animation:spark 2.8s ease-in-out infinite}
+@keyframes spark{0%,100%{transform:scale(.65) rotate(0);opacity:.35}50%{transform:scale(1.2) rotate(25deg);opacity:1}}
+.blooms i{font-style:normal;transform:scale(0);transition:transform .55s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.blooms i.open{transform:scale(1)}
+.butterfly{position:absolute;z-index:6;width:28px;height:22px;animation:path 13s ease-in-out infinite alternate;pointer-events:none}
+.butterfly:before,.butterfly:after{content:"";position:absolute;top:2px;width:15px;height:19px;border-radius:80% 20% 70% 30%;background:linear-gradient(135deg,#ff9ecf,#ffb84d);animation:wing .28s ease-in-out infinite alternate}
+.butterfly:before{left:0;transform-origin:right center}.butterfly:after{right:0;transform-origin:left center;animation-delay:.14s}
+@keyframes wing{from{transform:scaleX(.45) rotate(-8deg)}to{transform:scaleX(1) rotate(10deg)}}
+@keyframes path{from{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(90px,-55px) rotate(8deg)}to{transform:translate(170px,8px) rotate(-4deg)}}
+body.night .butterfly{display:none}
+.sign{position:absolute;z-index:7;left:13%;bottom:25%;padding:12px 16px;border:3px solid #9a6335;border-radius:10px;background:linear-gradient(#d99a58,#bd7c3e);color:#fff8e8;font-weight:850;text-align:center;transform:rotate(-3deg);box-shadow:0 10px 20px rgba(80,48,20,.25)}
+.sign:after{content:"";position:absolute;left:50%;top:100%;width:9px;height:58px;background:#8a552c;transform:translateX(-50%)}
+.pet{position:absolute;z-index:7;left:39%;bottom:9%;width:clamp(120px,17vw,205px);filter:drop-shadow(0 14px 12px rgba(50,80,45,.28));animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.018) translateY(-2px)}}
+.pet.jump{animation:jump 1s ease}
+@keyframes jump{0%,100%{transform:translateY(0)}35%{transform:translateY(-34px) rotate(-2deg)}65%{transform:translateY(-8px) rotate(2deg)}}
+.hearts{position:absolute;z-index:9;left:46%;bottom:31%;pointer-events:none}
+.hearts i{position:absolute;font-style:normal;animation:heart 1.25s ease-out forwards}
+@keyframes heart{to{transform:translate(var(--x),-105px) scale(1.35) rotate(var(--r));opacity:0}}
+.caption{position:absolute;z-index:8;left:24px;bottom:22px;max-width:430px;padding:13px 17px;border-radius:999px;background:rgba(255,255,255,.9);font-weight:720;box-shadow:0 10px 28px rgba(31,74,45,.15)}
+aside{min-height:0;overflow:auto;border-radius:34px;background:rgba(255,253,244,.97);box-shadow:var(--shadow);padding:26px;display:flex;flex-direction:column;gap:18px}
+.panel-head{display:flex;gap:14px;align-items:flex-start}
+.panel-head .paw{font-size:42px;line-height:1}
+aside h2{margin:0;font-size:clamp(28px,2.6vw,38px);letter-spacing:-.035em}
+aside .sub{margin:5px 0 0;color:var(--muted);font-weight:620}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:13px 8px;font:inherit;font-weight:800;cursor:pointer;color:#405544}
+nav button.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 9px 20px rgba(47,158,68,.28)}
+section{display:none;flex-direction:column;gap:13px}section.active{display:flex}
+.habit{display:flex;align-items:center;gap:13px;padding:14px 15px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 5px 16px rgba(60,90,60,.05)}
+.habit.done{background:#f2fbf0}
+.check{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:2px solid #b9cbb8;background:#fff;color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+.done .check{background:var(--green);border-color:var(--green)}
+.habit .ico{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center}
+.habit input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:18px;font-weight:720;color:var(--ink)}
+.done input{text-decoration:line-through;color:#718174}
+.xp{white-space:nowrap;color:var(--green2);font-weight:850}
+label{font-weight:800}
+.mood{display:flex;gap:8px;flex-wrap:wrap}
+.mood button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 13px;font:inherit;font-weight:720;cursor:pointer}
+.mood button.active{background:#e8f7df;border-color:var(--green);color:var(--green2)}
+.encourage{margin-top:auto;padding:18px;border-radius:24px;background:linear-gradient(135deg,#eef9dc,#fff8d9);border:1px solid #e5edca}
+.encourage strong{display:block;font-size:19px;margin-bottom:5px}.encourage p{margin:0;color:#5d6d5f;line-height:1.45}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
+.day{padding:13px 3px;border:1px solid var(--line);border-radius:18px;background:#fff}.flowers{min-height:30px;font-size:17px;line-height:1.15}
+.field{display:flex;flex-direction:column;gap:8px}
+.field input[type=text],.field select{width:100%;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;font:inherit}
+.species{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.species button{padding:13px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-weight:800;cursor:pointer}
+.species button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.tag-card{padding:18px;border-radius:24px;background:linear-gradient(135deg,#17351f,#27653c);color:#fff}
+.tag-card h3{margin:0 0 7px;font-size:22px}.tag-card p{margin:0;color:#dcefe0;line-height:1.5}
+.tag-card .soon{display:inline-block;margin-top:13px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:800}
+.note{color:var(--muted);line-height:1.5}
+.reduce *,.reduce *:before,.reduce *:after{animation:none!important;transition:none!important}
+@media(max-width:900px){
+ main{grid-template-columns:1fr;grid-template-rows:minmax(330px,52dvh) minmax(0,48dvh);padding:10px;gap:10px}
+ #scene,aside{border-radius:26px}
+ .brand{left:16px;top:14px}.brand .paw{width:42px;height:42px;border-radius:14px}.brand p{display:none}
+ .top-actions{right:12px;top:12px}.tag-pill{padding:9px 11px}.tag-pill small{display:none}.icon-btn{width:42px;height:42px}
+ .rail{display:none}.level{top:72px;min-width:205px;padding:9px 14px}.level .sprout{font-size:30px}.level strong{font-size:23px}
+ .garden-wrap{width:112%;bottom:2%}.sign{display:none}.pet{left:35%;bottom:7%;width:118px}.caption{left:12px;bottom:12px;max-width:72%;font-size:13px;padding:10px 13px}
+ aside{padding:18px}nav button{padding:11px 4px}.habit{padding:11px}.habit input{font-size:16px}
+}
+@media(max-height:700px) and (min-width:901px){.level{top:82px}.caption{display:none}.garden-wrap{width:min(88%,900px)}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <main>
-<div id="scene"><div class="badge">🌿 DS App Cozy</div><button id="toggleDay">Noite</button><div id="status">Carregando jardim…</div></div>
-<aside>
-<header><h1 id="title">Jardim do pet</h1><p class="sub">Cuidados de hoje fazem o jardim florescer.</p></header>
-<nav><button data-tab="today" class="active">Hoje</button><button data-tab="week">Semana</button><button data-tab="pet">Meu pet</button></nav>
-<section id="today" class="active"><div id="habits"></div><div><label>Como você está?</label><div class="mood" id="mood"></div></div></section>
-<section id="week"><div class="week" id="weekGrid"></div><p class="note" id="weekNote"></p></section>
-<section id="pet">
-<label>Nome do pet<input id="petName" type="text" maxlength="24"></label>
-<div><label>Espécie</label><div class="species"><button data-species="Cachorro">Cachorro</button><button data-species="Gato">Gato</button></div></div>
-<label>Cor do pelo<select id="petColor"><option value="">Original</option><option value="#8a5a33">Marrom</option><option value="#222222">Preto</option><option value="#f2e3c6">Creme</option><option value="#b8b8b8">Cinza</option><option value="#d98c4a">Laranja</option></select></label>
-<label><input id="reduceMotion" type="checkbox"> Reduzir movimento</label>
-<p class="note">Protótipo público para acompanhar as edições do repositório. Os dados ficam só neste navegador.</p>
-</section>
-</aside>
-</main>
-<script type="module">
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+ <div id="scene" aria-label="Jardim animado do pet">
+  <div class="hills"></div><div class="stars" id="stars"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <header class="brand"><div class="paw" aria-hidden="true"><svg width="38" height="38" viewBox="0 0 64 64"><g fill="#2f9e44"><ellipse cx="32" cy="42" rx="15" ry="12"/><ellipse cx="13" cy="29" rx="7" ry="10" transform="rotate(-22 13 29)"/><ellipse cx="25" cy="18" rx="7" ry="11" transform="rotate(-7 25 18)"/><ellipse cx="40" cy="18" rx="7" ry="11" transform="rotate(8 40 18)"/><ellipse cx="52" cy="29" rx="7" ry="10" transform="rotate(22 52 29)"/></g><path d="M32 50c8-2 14-9 15-18-9 1-16 7-18 15" fill="#7ac74f"/></svg></div><div><h1>Jardim de Pet</h1><p>Cuide hoje, veja seu jardim florescer!</p></div></header>
+  <div class="top-actions">
+   <button class="tag-pill" id="tagPill" title="Tag inteligente"><span class="dot"></span><span>Tag inteligente<small>ativação na parte final</small></span></button>
+   <button class="icon-btn" id="toggleDay" aria-label="Alternar dia e noite">☾</button>
+  </div>
+  <div class="rail" aria-label="Atalhos"><button class="active" data-go="today" title="Hoje">⌂</button><button data-go="week" title="Semana">▥</button><button data-go="pet" title="Meu pet">★</button></div>
+  <div class="level"><div class="sprout">🌱</div><div><small>Nível do Jardim</small><strong id="levelNum">1</strong><div class="bar"><i id="levelBar"></i></div><small id="levelXp">0 / 200 XP</small></div></div>
+  <div class="garden-wrap" id="gardenWrap">
+   <img id="garden" alt="Jardim pintado com casinha, lago, flores e árvores" src="assets/reference/referencia-diorama-pintado.png">
+   <div class="glow" style="left:68%;top:34%"></div><div class="glow" style="left:76%;top:43%"></div>
+   <div class="sparkles" id="sparkles"></div><div class="blooms" id="blooms"></div>
+  </div>
+  <div class="butterfly" style="left:18%;top:38%"></div>
+  <div class="butterfly" style="left:62%;top:30%;animation-delay:-6s;filter:hue-rotate(70deg)"></div>
+  <div class="sign">Seu pet<br>está feliz!</div>
+  <div class="pet" id="petArt" aria-hidden="true"></div>
+  <div class="hearts" id="hearts"></div>
+  <div class="fireflies" id="fireflies"></div>
+  <div class="caption" id="caption">Continue cuidando para ver seu jardim ainda maior!</div>
+ </div>
 
-const todayKey=()=>new Date().toISOString().slice(0,10);
-const defaults={habits:['Água fresca','Passeio','Brincadeira','Escovação','Carinho'],done:{},mood:{},profile:{name:'Pet',species:'Cachorro',color:'',reduceMotion:false},night:null};
+ <aside>
+  <header class="panel-head"><div class="paw">🐾</div><div><h2 id="title">Jardim do pet</h2><p class="sub">Cuidados de hoje fazem o jardim florescer.</p></div></header>
+  <nav><button data-tab="today" class="active">🌿 Hoje</button><button data-tab="week">▦ Semana</button><button data-tab="pet">★ Meu Pet</button></nav>
+
+  <section id="today" class="active">
+   <div id="habits"></div>
+   <div><label>Como você está?</label><div class="mood" id="mood" style="margin-top:9px"></div></div>
+   <div class="encourage"><strong id="encourageTitle">Você está indo muito bem!</strong><p id="encourageText">Seu jardim já está mais verde e seu pet mais feliz!</p></div>
+  </section>
+
+  <section id="week"><div class="week" id="weekGrid"></div><p class="note" id="weekNote"></p><div class="encourage"><strong>Constância também é carinho</strong><p>Cada cuidado vira flor, XP e um jardim mais vivo.</p></div></section>
+
+  <section id="pet">
+   <div class="field"><label for="petName">Nome do pet</label><input id="petName" type="text" maxlength="24"></div>
+   <div class="field"><label>Espécie</label><div class="species"><button data-species="Cachorro">Cachorro</button><button data-species="Gato">Gato</button></div></div>
+   <div class="field"><label for="petColor">Cor do pelo</label><select id="petColor"><option value="#d98c4a">Caramelo</option><option value="#8a5a33">Marrom</option><option value="#333333">Preto</option><option value="#f2e3c6">Creme</option><option value="#aeb6ba">Cinza</option><option value="#e7a13d">Laranja</option></select></div>
+   <label><input id="reduceMotion" type="checkbox"> Reduzir movimento</label>
+   <div class="tag-card"><h3>Tag inteligente</h3><p>A ativação por código/NFC, o perfil do pet e o modo perdido vão morar aqui dentro do app novo, tudo integrado.</p><span class="soon">Ativação na parte final</span></div>
+   <p class="note">Protótipo para acompanhar as edições do GitHub. Os dados ficam só neste navegador.</p>
+  </section>
+ </aside>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const defaults={habits:['Água fresca','Passeio','Brincadeira','Escovação','Carinho'],done:{},mood:{},profile:{name:'Pet',species:'Cachorro',color:'#d98c4a',reduceMotion:false},night:null};
 let state;try{state={...defaults,...JSON.parse(localStorage.getItem('ds-app-cozy')||'{}')}}catch{state=defaults}
 state.profile={...defaults.profile,...state.profile};
 const save=()=>localStorage.setItem('ds-app-cozy',JSON.stringify(state));
-const $=s=>document.querySelector(s);
-let scene,camera,renderer,mixer,model,actions={},flowerActions=[],heartActions=[],nightGroup,petGroups={};
-const clock=new THREE.Clock();
-
+const xpEach=[10,15,15,10,10];
+const icons=[
+ '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2.7S5.5 10 5.5 15a6.5 6.5 0 0 0 13 0C18.5 10 12 2.7 12 2.7Z" fill="#35a7e8"/><path d="M9 15.5a3 3 0 0 0 3 3" stroke="#dff4ff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+ '<svg width="32" height="32" viewBox="0 0 24 24"><path d="M3 16c5-1 7-3 9-7l2 3c3 1 6 2 7 4v3H3Z" fill="#3b82c4"/><path d="M3 19h18" stroke="#fff" stroke-width="2"/></svg>',
+ '<svg width="32" height="32" viewBox="0 0 24 24"><g fill="#e8a13a"><circle cx="6" cy="6" r="3.4"/><circle cx="10" cy="4" r="3.4"/><circle cx="14" cy="20" r="3.4"/><circle cx="18" cy="18" r="3.4"/><rect x="6" y="9" width="13" height="6" rx="3" transform="rotate(42 12 12)"/></g></svg>',
+ '<svg width="30" height="30" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="#bfe3f5" stroke="#5b8db8" stroke-width="2"/><path d="M15 15l6 6" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/></svg>',
+ '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0Z" fill="#d9534f"/><ellipse cx="12" cy="11" rx="8" ry="2.4" fill="#f2c14e"/><circle cx="9" cy="10" r="1.4" fill="#8a5a33"/><circle cx="14" cy="10.4" r="1.4" fill="#8a5a33"/></svg>'
+];
 function doneToday(){return state.done[todayKey()]||[]}
+function totalXp(){return Object.values(state.done).flat().reduce((sum,i)=>sum+(xpEach[i]||10),0)}
+function renderLevel(){
+ const xp=totalXp(),level=Math.floor(xp/200)+1,inside=xp%200;
+ $('#levelNum').textContent=level;$('#levelXp').textContent=`${inside} / 200 XP`;$('#levelBar').style.width=(inside/2)+'%';
+ const done=doneToday().length;
+ $('#encourageTitle').textContent=done===5?'Jardim completo hoje!':done?'Você está indo muito bem!':'Um cuidado de cada vez';
+ $('#encourageText').textContent=done===5?'Todas as flores de hoje abriram. Seu pet agradece!':done?`Já são ${done} de 5 cuidados. O jardim está florescendo.`:'Marque o primeiro cuidado e veja as flores abrirem.';
+ $('#caption').textContent=done===5?'Seu pet está feliz e o jardim floresceu!':'Continue cuidando para ver seu jardim ainda maior!';
+ document.querySelectorAll('#blooms i').forEach((el,i)=>el.classList.toggle('open',i<done*3));
+}
 function renderHabits(){
  const done=doneToday(),box=$('#habits');box.innerHTML='';
  state.habits.forEach((h,i)=>{
   const row=document.createElement('div');row.className='habit'+(done.includes(i)?' done':'');
-  row.innerHTML=`<button class="check" aria-label="Concluir">${done.includes(i)?'✓':''}</button><input type="text" maxlength="40" value="">`;
-  row.querySelector('input').value=h;
-  row.querySelector('input').onchange=e=>{state.habits[i]=e.target.value.trim()||defaults.habits[i];save();renderHabits()};
-  row.querySelector('.check').onclick=()=>{let d=doneToday();const adding=!d.includes(i);d=adding?[...d,i]:d.filter(x=>x!==i);state.done[todayKey()]=d;save();renderHabits();renderWeek();syncFlowers();if(adding)celebrate()};
+  row.innerHTML=`<button class="check" aria-label="Concluir cuidado">${done.includes(i)?'✓':''}</button><span class="ico">${icons[i]}</span><input type="text" maxlength="40"><span class="xp">+${xpEach[i]} XP 🌿</span>`;
+  const input=row.querySelector('input');input.value=h;
+  input.onchange=()=>{state.habits[i]=input.value.trim()||defaults.habits[i];save();renderHabits()};
+  row.querySelector('.check').onclick=()=>{
+   let d=doneToday();const adding=!d.includes(i);
+   d=adding?[...d,i]:d.filter(x=>x!==i);state.done[todayKey()]=d;save();
+   renderHabits();renderWeek();renderLevel();if(adding)celebrate();
+  };
   box.append(row);
  });
 }
 function renderMood(){
- const moods=['😌 Calmo','😊 Bem','🥰 Feliz','😴 Cansado'];const box=$('#mood');box.innerHTML='';
+ const moods=['😌 Calmo','😊 Bem','🥰 Feliz','😴 Cansado'],box=$('#mood');box.innerHTML='';
  moods.forEach(m=>{const b=document.createElement('button');b.textContent=m;if(state.mood[todayKey()]===m)b.className='active';b.onclick=()=>{state.mood[todayKey()]=m;save();renderMood()};box.append(b)});
 }
 function renderWeek(){
  const grid=$('#weekGrid');grid.innerHTML='';let total=0;
- for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);const n=(state.done[k]||[]).length;total+=n;
-  const el=document.createElement('div');el.className='day';el.innerHTML=`<div>${d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</div><div class="flowers">${'🌸'.repeat(n)||'·'}</div><small>${n}/5</small>`;grid.append(el)}
- $('#weekNote').textContent=total?`Nesta semana, ${total} cuidado(s) fizeram o jardim florescer. Sem pressa: constância também é carinho.`:'A semana começa com um cuidado de cada vez.';
+ for(let i=6;i>=0;i--){
+  const d=new Date();d.setDate(d.getDate()-i);
+  const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const n=(state.done[k]||[]).length;total+=n;
+  const el=document.createElement('div');el.className='day';
+  el.innerHTML=`<div>${d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</div><div class="flowers">${'🌸'.repeat(n)||'·'}</div><small>${n}/5</small>`;
+  grid.append(el);
+ }
+ $('#weekNote').textContent=total?`Nesta semana, ${total} cuidado(s) fizeram o jardim florescer.`:'A semana começa com um cuidado de cada vez.';
+}
+function petSvg(){
+ const c=state.profile.color||'#d98c4a';
+ if(state.profile.species==='Gato')return `<svg viewBox="0 0 220 190"><ellipse cx="110" cy="168" rx="62" ry="13" fill="rgba(50,90,45,.18)"/><path d="M158 132c34-4 45-34 31-58" fill="none" stroke="${c}" stroke-width="17" stroke-linecap="round"/><ellipse cx="108" cy="128" rx="58" ry="43" fill="${c}"/><path d="M62 72 52 28l42 24M154 72l10-44-42 24" fill="${c}"/><path d="M64 62 59 40l24 14M152 62l5-22-24 14" fill="#f6b8c1"/><circle cx="108" cy="82" r="52" fill="${c}"/><ellipse cx="108" cy="98" rx="31" ry="24" fill="#fff7ea"/><circle cx="88" cy="78" r="7" fill="#263238"/><circle cx="128" cy="78" r="7" fill="#263238"/><circle cx="90" cy="75" r="2.4" fill="#fff"/><circle cx="130" cy="75" r="2.4" fill="#fff"/><path d="M103 94h10l-5 7Z" fill="#e56b8c"/><path d="M108 101c-3 7-13 7-17 1M108 101c3 7 13 7 17 1" stroke="#7a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 92h34M52 104l31-4M168 92h-34M164 104l-31-4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M70 124h76l-8 18H78Z" fill="#d93b3b"/><circle cx="108" cy="143" r="9" fill="#ffd94d"/></svg>`;
+ return `<svg viewBox="0 0 220 190"><ellipse cx="110" cy="170" rx="64" ry="13" fill="rgba(50,90,45,.18)"/><path d="M160 126c30-14 34-42 18-61" fill="none" stroke="${c}" stroke-width="18" stroke-linecap="round"/><ellipse cx="108" cy="130" rx="60" ry="42" fill="${c}"/><ellipse cx="104" cy="139" rx="38" ry="29" fill="#fff7ea"/><path d="M58 58c-22 8-25 48-8 67 15 16 34-4 31-34Z" fill="${c}"/><path d="M158 58c22 8 25 48 8 67-15 16-34-4-31-34Z" fill="${c}"/><circle cx="108" cy="80" r="54" fill="${c}"/><path d="M82 34c16-10 38-9 52 3-8 17-22 25-27 43-6-19-15-31-25-46Z" fill="#fff7ea"/><ellipse cx="108" cy="101" rx="34" ry="26" fill="#fff7ea"/><circle cx="87" cy="78" r="7.5" fill="#263238"/><circle cx="129" cy="78" r="7.5" fill="#263238"/><circle cx="90" cy="75" r="2.5" fill="#fff"/><circle cx="132" cy="75" r="2.5" fill="#fff"/><ellipse cx="108" cy="96" rx="10" ry="7" fill="#263238"/><path d="M108 103v8M108 111c-5 8-17 8-22 1M108 111c5 8 17 8 22 1" stroke="#7a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M98 116h20l-4 18a7 7 0 0 1-12 0Z" fill="#f28ba8"/><path d="M66 126h84l-10 24H76Z" fill="#d93b3b"/><circle cx="108" cy="151" r="10" fill="#ffd94d"/><path d="M104 151h8M108 147v8" stroke="#b98216" stroke-width="2"/></svg>`;
 }
 function renderProfile(){
  $('#petName').value=state.profile.name;$('#petColor').value=state.profile.color;$('#reduceMotion').checked=state.profile.reduceMotion;
  $('#title').textContent=`Jardim de ${state.profile.name||'Pet'}`;
  document.querySelectorAll('[data-species]').forEach(b=>b.classList.toggle('active',b.dataset.species===state.profile.species));
- if(petGroups.Cachorro)petGroups.Cachorro.visible=state.profile.species==='Cachorro';
- if(petGroups.Gato)petGroups.Gato.visible=state.profile.species==='Gato';
- applyColor();
+ $('#petArt').innerHTML=petSvg();
+ document.body.classList.toggle('reduce',state.profile.reduceMotion);
 }
-function applyColor(){
- if(!model||!state.profile.color)return;
- const root=petGroups[state.profile.species];if(!root)return;
- root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.color.set(state.profile.color)}});
+function go(tab){
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));
+ document.querySelectorAll('.rail button').forEach(x=>x.classList.toggle('active',x.dataset.go===tab));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===tab));
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
- document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));
-});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.querySelectorAll('.rail button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#tagPill').onclick=()=>go('pet');
 $('#petName').oninput=e=>{state.profile.name=e.target.value;save();$('#title').textContent=`Jardim de ${state.profile.name||'Pet'}`};
-$('#petColor').onchange=e=>{state.profile.color=e.target.value;save();location.reload()};
-$('#reduceMotion').onchange=e=>{state.profile.reduceMotion=e.target.checked;save()};
+$('#petColor').onchange=e=>{state.profile.color=e.target.value;save();renderProfile()};
+$('#reduceMotion').onchange=e=>{state.profile.reduceMotion=e.target.checked;save();renderProfile()};
 document.querySelectorAll('[data-species]').forEach(b=>b.onclick=()=>{state.profile.species=b.dataset.species;save();renderProfile()});
-
 function isNight(){return state.night!==null?state.night:(new Date().getHours()>=18||new Date().getHours()<6)}
-function syncDay(){
- const night=isNight();if(nightGroup)nightGroup.visible=night;
- if(scene)scene.background=new THREE.Color(night?0x14243d:0xbfe8ff);
- $('#scene').style.background=night?'linear-gradient(#14243d,#29405c)':'linear-gradient(#bfe8ff,#e8f8df)';
- $('#toggleDay').textContent=night?'Dia':'Noite';
-}
+function syncDay(){const n=isNight();document.body.classList.toggle('night',n);$('#toggleDay').textContent=n?'☀':'☾'}
 $('#toggleDay').onclick=()=>{state.night=!isNight();save();syncDay()};
-function syncFlowers(){
- const open=doneToday().length*3;
- flowerActions.forEach((a,i)=>{if(!a)return;a.enabled=true;a.paused=true;a.time=i<open?a.getClip().duration:0;a.update(0)});
-}
 function celebrate(){
- heartActions.forEach(a=>{if(a){a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.paused=false;a.play()}});
- const pet=petGroups[state.profile.species];if(pet&&!state.profile.reduceMotion){const y=pet.position.y;let t=0;const jump=setInterval(()=>{t+=.08;pet.position.y=y+Math.sin(Math.min(t,Math.PI))*.35;if(t>=Math.PI){pet.position.y=y;clearInterval(jump)}},30)}
+ const pet=$('#petArt');pet.classList.remove('jump');void pet.offsetWidth;pet.classList.add('jump');
+ const box=$('#hearts');
+ for(let i=0;i<9;i++){const h=document.createElement('i');h.textContent=['💚','💛','🌸'][i%3];h.style.left=(i*13-45)+'px';h.style.setProperty('--x',(Math.random()*90-45)+'px');h.style.setProperty('--r',(Math.random()*50-25)+'deg');h.style.animationDelay=(i*45)+'ms';box.append(h);setTimeout(()=>h.remove(),1700)}
 }
-
-function init3D(){
- const holder=$('#scene');
- scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe8ff);
- camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,6,10);camera.lookAt(0,1,0);
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));holder.prepend(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xffffff,0x7aa66a,2.4));
- const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(5,9,6);scene.add(sun);
- const resize=()=>{const w=holder.clientWidth,h=holder.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};
- new ResizeObserver(resize).observe(holder);resize();
- let dragging=false,px=0,angle=.6;
- holder.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX});
- addEventListener('pointerup',()=>dragging=false);
- holder.addEventListener('pointermove',e=>{if(dragging){angle+=(e.clientX-px)*.008;px=e.clientX}});
- new GLTFLoader().load('assets/export/cena_cozy.glb',gltf=>{
-  model=gltf.scene;scene.add(model);
-  const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
-  model.position.sub(center);model.position.y+=size.y/2-.4;
-  petGroups.Cachorro=model.getObjectByName('Cachorro');petGroups.Gato=model.getObjectByName('Gato');nightGroup=model.getObjectByName('Noite');
-  mixer=new THREE.AnimationMixer(model);
-  gltf.animations.forEach(clip=>{actions[clip.name]=mixer.clipAction(clip)});
-  for(let i=0;i<15;i++)flowerActions.push(actions[`Flor${i}Action`]);
-  heartActions=[actions.Coracao0Action,actions.Coracao1Action,actions.Coracao2Action];
-  Object.entries(actions).forEach(([name,a])=>{
-   if(name.startsWith('Flor')||name.startsWith('Coracao'))return;
-   a.setLoop(THREE.LoopRepeat,Infinity);a.play();
-  });
-  heartActions.forEach(a=>{if(a){a.enabled=true;a.paused=true;a.time=0}});
-  renderProfile();syncDay();syncFlowers();
-  $('#status').textContent='Jardim pronto 🌸';
-  setTimeout(()=>$('#status').remove(),2500);
- },undefined,err=>{$('#status').textContent='Não consegui carregar o jardim 3D.';console.error(err)});
- renderer.setAnimationLoop(()=>{
-  const dt=Math.min(clock.getDelta(),.05);
-  if(mixer&&!state.profile.reduceMotion)mixer.update(dt);
-  const r=12;camera.position.set(Math.sin(angle)*r,6.5,Math.cos(angle)*r);camera.lookAt(0,1.2,0);
-  renderer.render(scene,camera);
- });
+/* Remove o fundo quadriculado da referência no navegador, mantendo o jardim pintado. */
+function prepareGarden(){
+ const img=$('#garden'),probe=new Image();
+ probe.onload=()=>{
+  try{
+   const c=document.createElement('canvas');c.width=probe.naturalWidth;c.height=probe.naturalHeight;
+   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(probe,0,0);
+   const data=ctx.getImageData(0,0,c.width,c.height),px=data.data,w=c.width,h=c.height;
+   const isBg=(x,y)=>{const i=(y*w+x)*4,r=px[i],g=px[i+1],b=px[i+2];return Math.min(r,g,b)>225&&Math.max(r,g,b)-Math.min(r,g,b)<14};
+   const seen=new Uint8Array(w*h),queue=[];
+   const push=(x,y)=>{if(x>=0&&y>=0&&x<w&&y<h&&!seen[y*w+x]&&isBg(x,y)){seen[y*w+x]=1;queue.push(x,y)}};
+   for(let x=0;x<w;x++){push(x,0);push(x,h-1)}
+   for(let y=0;y<h;y++){push(0,y);push(w-1,y)}
+   for(let q=0;q<queue.length;q+=2){const x=queue[q],y=queue[q+1];push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1)}
+   for(let i=0;i<seen.length;i++)if(seen[i])px[i*4+3]=0;
+   ctx.putImageData(data,0,0);img.src=c.toDataURL('image/png');
+  }catch(e){console.warn('Usando imagem original do jardim',e)}
+  img.classList.add('ready');
+ };
+ probe.onerror=()=>img.classList.add('ready');
+ probe.src=img.getAttribute('src');
 }
-renderHabits();renderMood();renderWeek();renderProfile();syncDay();init3D();
+function scatter(){
+ const stars=$('#stars'),flies=$('#fireflies'),spark=$('#sparkles'),blooms=$('#blooms');
+ for(let i=0;i<55;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*55+'%';s.style.animationDelay=(Math.random()*2)+'s';stars.append(s)}
+ for(let i=0;i<18;i++){const f=document.createElement('i');f.style.left=(8+Math.random()*84)+'%';f.style.top=(42+Math.random()*48)+'%';f.style.animationDelay=(-Math.random()*7)+'s';flies.append(f)}
+ [[22,34],[72,24],[84,48],[35,58],[58,36]].forEach(([x,y],i)=>{const s=document.createElement('i');s.textContent='✦';s.style.left=x+'%';s.style.top=y+'%';s.style.animationDelay=(i*.45)+'s';spark.append(s)});
+ const spots=[[14,62],[22,55],[30,68],[38,58],[46,72],[54,62],[62,74],[70,58],[78,68],[86,55],[26,78],[48,82],[66,84],[82,78],[58,48]];
+ spots.forEach(([x,y],i)=>{const f=document.createElement('i');f.textContent=['🌸','🌼','🌺'][i%3];f.style.left=x+'%';f.style.top=y+'%';f.style.fontSize=(22+(i%3)*5)+'px';blooms.append(f)});
+}
+scatter();renderHabits();renderMood();renderWeek();renderProfile();syncDay();prepareGarden();renderLevel();
 </script>
 </body>
 </html>
