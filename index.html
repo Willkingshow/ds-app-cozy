@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DS App Cozy — protótipo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#dff3e4;color:#17351f}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);height:100dvh}
+#scene{position:relative;min-height:320px;overflow:hidden;background:linear-gradient(#bfe8ff,#e8f8df)}
+#scene canvas{display:block;width:100%;height:100%}
+.badge{position:absolute;left:16px;top:16px;background:#ffffffd9;border-radius:999px;padding:8px 14px;font-weight:700;box-shadow:0 4px 18px #0002}
+#toggleDay{position:absolute;right:16px;top:16px;border:0;border-radius:999px;padding:10px 14px;background:#17351f;color:white;cursor:pointer}
+#status{position:absolute;left:16px;bottom:16px;background:#ffffffd9;border-radius:12px;padding:8px 12px}
+aside{background:#fffdf6;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:28px}.sub{margin:4px 0 0;color:#5b6b5e}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button,.mood button,.species button{border:1px solid #cfe0d2;background:white;border-radius:999px;padding:10px;cursor:pointer}
+nav button.active,.mood button.active,.species button.active{background:#2f7d4f;color:white;border-color:#2f7d4f}
+section{display:none;flex-direction:column;gap:12px}section.active{display:flex}
+.habit{display:flex;align-items:center;gap:10px;background:white;border:1px solid #e2eadf;border-radius:16px;padding:12px}
+.habit input[type=text]{flex:1;border:0;font:inherit;min-width:0}.habit.done{opacity:.65}.habit.done input[type=text]{text-decoration:line-through}
+.check{width:34px;height:34px;border-radius:50%;border:2px solid #2f7d4f;background:white;cursor:pointer;font-size:18px}.done .check{background:#2f7d4f;color:white}
+.mood,.species{display:flex;gap:8px;flex-wrap:wrap}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.day{background:white;border:1px solid #e2eadf;border-radius:14px;padding:10px 4px}.flowers{font-size:18px;min-height:24px}
+label{font-weight:650}input[type=text],select{width:100%;padding:12px;border:1px solid #cfe0d2;border-radius:12px;font:inherit;background:white}
+.note{color:#5b6b5e;font-size:14px;line-height:1.45}
+@media(max-width:820px){main{grid-template-columns:1fr;grid-template-rows:46dvh 54dvh}aside{padding:16px}h1{font-size:24px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<main>
+<div id="scene"><div class="badge">🌿 DS App Cozy</div><button id="toggleDay">Noite</button><div id="status">Carregando jardim…</div></div>
+<aside>
+<header><h1 id="title">Jardim do pet</h1><p class="sub">Cuidados de hoje fazem o jardim florescer.</p></header>
+<nav><button data-tab="today" class="active">Hoje</button><button data-tab="week">Semana</button><button data-tab="pet">Meu pet</button></nav>
+<section id="today" class="active"><div id="habits"></div><div><label>Como você está?</label><div class="mood" id="mood"></div></div></section>
+<section id="week"><div class="week" id="weekGrid"></div><p class="note" id="weekNote"></p></section>
+<section id="pet">
+<label>Nome do pet<input id="petName" type="text" maxlength="24"></label>
+<div><label>Espécie</label><div class="species"><button data-species="Cachorro">Cachorro</button><button data-species="Gato">Gato</button></div></div>
+<label>Cor do pelo<select id="petColor"><option value="">Original</option><option value="#8a5a33">Marrom</option><option value="#222222">Preto</option><option value="#f2e3c6">Creme</option><option value="#b8b8b8">Cinza</option><option value="#d98c4a">Laranja</option></select></label>
+<label><input id="reduceMotion" type="checkbox"> Reduzir movimento</label>
+<p class="note">Protótipo público para acompanhar as edições do repositório. Os dados ficam só neste navegador.</p>
+</section>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const todayKey=()=>new Date().toISOString().slice(0,10);
+const defaults={habits:['Água fresca','Passeio','Brincadeira','Escovação','Carinho'],done:{},mood:{},profile:{name:'Pet',species:'Cachorro',color:'',reduceMotion:false},night:null};
+let state;try{state={...defaults,...JSON.parse(localStorage.getItem('ds-app-cozy')||'{}')}}catch{state=defaults}
+state.profile={...defaults.profile,...state.profile};
+const save=()=>localStorage.setItem('ds-app-cozy',JSON.stringify(state));
+const $=s=>document.querySelector(s);
+let scene,camera,renderer,mixer,model,actions={},flowerActions=[],heartActions=[],nightGroup,petGroups={};
+const clock=new THREE.Clock();
+
+function doneToday(){return state.done[todayKey()]||[]}
+function renderHabits(){
+ const done=doneToday(),box=$('#habits');box.innerHTML='';
+ state.habits.forEach((h,i)=>{
+  const row=document.createElement('div');row.className='habit'+(done.includes(i)?' done':'');
+  row.innerHTML=`<button class="check" aria-label="Concluir">${done.includes(i)?'✓':''}</button><input type="text" maxlength="40" value="">`;
+  row.querySelector('input').value=h;
+  row.querySelector('input').onchange=e=>{state.habits[i]=e.target.value.trim()||defaults.habits[i];save();renderHabits()};
+  row.querySelector('.check').onclick=()=>{let d=doneToday();const adding=!d.includes(i);d=adding?[...d,i]:d.filter(x=>x!==i);state.done[todayKey()]=d;save();renderHabits();renderWeek();syncFlowers();if(adding)celebrate()};
+  box.append(row);
+ });
+}
+function renderMood(){
+ const moods=['😌 Calmo','😊 Bem','🥰 Feliz','😴 Cansado'];const box=$('#mood');box.innerHTML='';
+ moods.forEach(m=>{const b=document.createElement('button');b.textContent=m;if(state.mood[todayKey()]===m)b.className='active';b.onclick=()=>{state.mood[todayKey()]=m;save();renderMood()};box.append(b)});
+}
+function renderWeek(){
+ const grid=$('#weekGrid');grid.innerHTML='';let total=0;
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);const n=(state.done[k]||[]).length;total+=n;
+  const el=document.createElement('div');el.className='day';el.innerHTML=`<div>${d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</div><div class="flowers">${'🌸'.repeat(n)||'·'}</div><small>${n}/5</small>`;grid.append(el)}
+ $('#weekNote').textContent=total?`Nesta semana, ${total} cuidado(s) fizeram o jardim florescer. Sem pressa: constância também é carinho.`:'A semana começa com um cuidado de cada vez.';
+}
+function renderProfile(){
+ $('#petName').value=state.profile.name;$('#petColor').value=state.profile.color;$('#reduceMotion').checked=state.profile.reduceMotion;
+ $('#title').textContent=`Jardim de ${state.profile.name||'Pet'}`;
+ document.querySelectorAll('[data-species]').forEach(b=>b.classList.toggle('active',b.dataset.species===state.profile.species));
+ if(petGroups.Cachorro)petGroups.Cachorro.visible=state.profile.species==='Cachorro';
+ if(petGroups.Gato)petGroups.Gato.visible=state.profile.species==='Gato';
+ applyColor();
+}
+function applyColor(){
+ if(!model||!state.profile.color)return;
+ const root=petGroups[state.profile.species];if(!root)return;
+ root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.color.set(state.profile.color)}});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));
+});
+$('#petName').oninput=e=>{state.profile.name=e.target.value;save();$('#title').textContent=`Jardim de ${state.profile.name||'Pet'}`};
+$('#petColor').onchange=e=>{state.profile.color=e.target.value;save();location.reload()};
+$('#reduceMotion').onchange=e=>{state.profile.reduceMotion=e.target.checked;save()};
+document.querySelectorAll('[data-species]').forEach(b=>b.onclick=()=>{state.profile.species=b.dataset.species;save();renderProfile()});
+
+function isNight(){return state.night!==null?state.night:(new Date().getHours()>=18||new Date().getHours()<6)}
+function syncDay(){
+ const night=isNight();if(nightGroup)nightGroup.visible=night;
+ if(scene)scene.background=new THREE.Color(night?0x14243d:0xbfe8ff);
+ $('#scene').style.background=night?'linear-gradient(#14243d,#29405c)':'linear-gradient(#bfe8ff,#e8f8df)';
+ $('#toggleDay').textContent=night?'Dia':'Noite';
+}
+$('#toggleDay').onclick=()=>{state.night=!isNight();save();syncDay()};
+function syncFlowers(){
+ const open=doneToday().length*3;
+ flowerActions.forEach((a,i)=>{if(!a)return;a.enabled=true;a.paused=true;a.time=i<open?a.getClip().duration:0;a.update(0)});
+}
+function celebrate(){
+ heartActions.forEach(a=>{if(a){a.reset();a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.paused=false;a.play()}});
+ const pet=petGroups[state.profile.species];if(pet&&!state.profile.reduceMotion){const y=pet.position.y;let t=0;const jump=setInterval(()=>{t+=.08;pet.position.y=y+Math.sin(Math.min(t,Math.PI))*.35;if(t>=Math.PI){pet.position.y=y;clearInterval(jump)}},30)}
+}
+
+function init3D(){
+ const holder=$('#scene');
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe8ff);
+ camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(7,6,10);camera.lookAt(0,1,0);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));holder.prepend(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x7aa66a,2.4));
+ const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(5,9,6);scene.add(sun);
+ const resize=()=>{const w=holder.clientWidth,h=holder.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};
+ new ResizeObserver(resize).observe(holder);resize();
+ let dragging=false,px=0,angle=.6;
+ holder.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX});
+ addEventListener('pointerup',()=>dragging=false);
+ holder.addEventListener('pointermove',e=>{if(dragging){angle+=(e.clientX-px)*.008;px=e.clientX}});
+ new GLTFLoader().load('assets/export/cena_cozy.glb',gltf=>{
+  model=gltf.scene;scene.add(model);
+  const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+  model.position.sub(center);model.position.y+=size.y/2-.4;
+  petGroups.Cachorro=model.getObjectByName('Cachorro');petGroups.Gato=model.getObjectByName('Gato');nightGroup=model.getObjectByName('Noite');
+  mixer=new THREE.AnimationMixer(model);
+  gltf.animations.forEach(clip=>{actions[clip.name]=mixer.clipAction(clip)});
+  for(let i=0;i<15;i++)flowerActions.push(actions[`Flor${i}Action`]);
+  heartActions=[actions.Coracao0Action,actions.Coracao1Action,actions.Coracao2Action];
+  Object.entries(actions).forEach(([name,a])=>{
+   if(name.startsWith('Flor')||name.startsWith('Coracao'))return;
+   a.setLoop(THREE.LoopRepeat,Infinity);a.play();
+  });
+  heartActions.forEach(a=>{if(a){a.enabled=true;a.paused=true;a.time=0}});
+  renderProfile();syncDay();syncFlowers();
+  $('#status').textContent='Jardim pronto 🌸';
+  setTimeout(()=>$('#status').remove(),2500);
+ },undefined,err=>{$('#status').textContent='Não consegui carregar o jardim 3D.';console.error(err)});
+ renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05);
+  if(mixer&&!state.profile.reduceMotion)mixer.update(dt);
+  const r=12;camera.position.set(Math.sin(angle)*r,6.5,Math.cos(angle)*r);camera.lookAt(0,1.2,0);
+  renderer.render(scene,camera);
+ });
+}
+renderHabits();renderMood();renderWeek();renderProfile();syncDay();init3D();
+</script>
+</body>
+</html>

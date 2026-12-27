@@ -6,7 +6,7 @@ Repositório público criado por William em 27/12/2026 para compartilhar com o C
 
 Novo app separado, marca DoggyShine: jardim cozy animado com pet, cuidados diários que fazem flores abrirem, humor do tutor e revisão semanal. Na parte final do desenvolvimento, a coleira inteligente entra integrada: a pessoa ativa a coleira dentro do app novo (plano em `docs/plano-coleira-inteligente-app.md`).
 
-O protótipo interativo atual (`ds-app-cozy`) já roda com cena Blender via Three.js/GLTFLoader. A distribuição do painel (mobile e desktop) foi aprovada por William em 27/12/2026. O que falta subir de nível é a arte da cena.
+O protótipo interativo roda neste repositório com cena Blender via Three.js/GLTFLoader: https://willkingshow.github.io/ds-app-cozy/. As edições são feitas pelo GitHub e conferidas nesse link. A distribuição do painel (mobile e desktop) foi aprovada por William em 27/12/2026. O que falta subir de nível é a arte da cena.
 
 ## Objetivo do trabalho de design/3D
 
