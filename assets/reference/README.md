@@ -1,7 +1,8 @@
 # Referência visual
 
-William anexa aqui o vídeo/prints do planner cozy de referência ao contratar o Claude/designer.
+Imagens enviadas por William em 27/12/2026:
 
-- A referência define o clima: pintura 2D em camadas, cores quentes e suaves, bordas macias, luz de fim de tarde, movimento lento e contínuo.
-- Não copiar a arte de referência: mesmo clima e qualidade, mundo próprio DoggyShine.
-- Material de terceiros: usar só como referência de trabalho, não publicar nem redistribuir.
+- `referencia-diorama-pintado.png` — alvo da cena: diorama pintado e detalhado, casinha, jardim denso, lago, cercas, pedras, flores e árvores com volume orgânico. Não é diorama geométrico/low-poly.
+- `referencia-ui-petgarden-tags.png` — referência de UI: jardim grande à esquerda, painel de cuidados à direita, nível/XP, humor e status “Coleira Conectada”. **PetGarden é só nome da referência, não nome fechado**; direção de marca segue DS + natureza, nome/logo depois do desenho.
+
+Usar como referência de clima, composição e qualidade, sem copiar arte, nome ou layout literal. Material de terceiros: referência de trabalho, não redistribuir fora do projeto.

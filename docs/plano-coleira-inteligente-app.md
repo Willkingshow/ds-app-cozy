@@ -17,6 +17,8 @@ Consequência: localização/mapa, atividade/sono, bateria e cerca virtual **só
 
 O pet do jardim **é** o pet da coleira: mesmo perfil, mesma foto/nome. A coleira vira o botão físico do app — escaneou, caiu no perfil; ativou, o jardim ganha a coleirinha no pet; pet perdido, o jardim entra em modo busca. O app cozy vira a casa bonita do sistema que hoje vive em página web solta, e a coleira vira o motivo de baixar o app (encarte com QR já previsto no lançamento cruzado).
 
+Referência de UI enviada por William em 27/12/2026 (`assets/reference/referencia-ui-petgarden-tags.png`): status visível no topo, tipo “Coleira Conectada”, junto do jardim/painel de cuidados. Na tag atual, esse status significa **tag ativada/vinculada ao perfil**, não conexão ao vivo. **Sem bateria e sem GPS na tag atual**; percentual de bateria da imagem só entra com hardware futuro que tenha bateria.
+
 ## Caminho A — Tag atual dentro do app novo (sem hardware novo)
 
 Entra na fase final do app novo, reaproveitando o que já funciona:

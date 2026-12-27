@@ -27,7 +27,7 @@ assets/
   source/    fonte editável atual (.blend + scripts que geram a cena)
   export/    GLBs atuais que rodam no protótipo
   previews/  stills dia/noite e loop da cena atual
-  reference/ vídeo/prints de referência (William anexa ao contratar)
+  reference/ diorama pintado + UI de referência enviados por William em 27/12/2026
 checklists/  contratação, entrega e licença
 ```
 

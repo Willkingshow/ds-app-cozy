@@ -8,9 +8,12 @@ Refazer/refinar a cena 3D do app para ficar **o mais próximo possível da anima
 
 ## Referência
 
-- Vídeo de referência: reels do planner cozy "Maya" analisados em 26/12/2026 (`~/workspace/videos-analise-20261226/analise.md`, IDs DhZOxCNB4Fy e DhI8EhXSVLr). William deve anexar o vídeo/prints ao contratar — sem a referência visual na mão do Claude, o brief não fecha.
-- O que importa na referência: pintura 2D em camadas com profundidade (parallax), cores quentes e suaves, bordas macias sem contorno duro, luz de fim de tarde, mundo vivo com movimento lento e contínuo (água, plantas, céu), pet fofo integrado à cena, sensação calma — o diferencial é a **sensação**, não a função.
-- Não copiar a arte do Maya: mesmo clima/qualidade, mundo próprio DoggyShine (casinha, jardim, lago com carpas, pet).
+- Vídeo de referência: reels do planner cozy "Maya" analisados em 26/12/2026 (`~/workspace/videos-analise-20261226/analise.md`, IDs DhZOxCNB4Fy e DhI8EhXSVLr).
+- Imagens enviadas por William em 27/12/2026, em `assets/reference/`:
+  - `referencia-diorama-pintado.png`: alvo visual da cena — diorama pintado detalhado, casinha, jardim denso, lago, cercas, pedras, flores e árvores orgânicas.
+  - `referencia-ui-petgarden-tags.png`: referência de UI/composição — jardim grande, painel de cuidados, nível/XP, humor e status da coleira. **PetGarden não é nome fechado**; marca segue direção DS + natureza.
+- O que importa: pintura em camadas com profundidade, detalhe rico sem poluição, cores quentes/suaves, bordas macias, luz acolhedora, movimento lento e pet integrado. O diferencial é a **sensação**, não só a função.
+- Não copiar arte, nome ou layout literal das referências: mesmo clima/qualidade, mundo próprio DoggyShine.
 
 ## Estado atual (ponto de partida, não de chegada)
 
