@@ -1,6 +1,6 @@
 # DS App Cozy — design e cena 3D
 
-Repositório público criado por William em 27/12/2026 para compartilhar com o Claude (ou outro designer/3D contratado): https://github.com/Willkingshow/ds-app-cozy. Textos e scripts já publicados; binários (.blend, .glb, previews) ainda pendentes de upload.
+Repositório público criado por William em 27/12/2026 para compartilhar com o Claude (ou outro designer/3D contratado): https://github.com/Willkingshow/ds-app-cozy. Pacote inicial completo publicado: textos, scripts, fonte .blend, GLBs e previews.
 
 ## O que é
 
