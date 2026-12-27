@@ -1,0 +1,19 @@
+# Blender
+*.blend1
+*.blend2
+
+# Logs e renders intermediários
+*.log
+render/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Segredos — nunca versionar
+.env
+*.env*
+*secret*
+*token*
+*.pem
+*.key
